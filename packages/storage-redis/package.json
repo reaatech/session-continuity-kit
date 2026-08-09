@@ -40,11 +40,11 @@
   },
   "peerDependencies": {
     "@reaatech/session-continuity": "workspace:^",
-    "redis": "^6.1.0"
+    "redis": "^6.2.0"
   },
   "devDependencies": {
     "@reaatech/session-continuity": "workspace:*",
-    "redis": "^6.1.0",
+    "redis": "^6.2.0",
     "typescript": "^6.0.3",
     "vitest": "^3.2.6"
   },
