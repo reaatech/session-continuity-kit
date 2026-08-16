@@ -41,12 +41,12 @@
   },
   "peerDependencies": {
     "@reaatech/session-continuity": "workspace:^",
-    "@aws-sdk/client-dynamodb": "^3.1079.0",
+    "@aws-sdk/client-dynamodb": "^3.1110.0",
     "@aws-sdk/lib-dynamodb": "^3.1079.0"
   },
   "devDependencies": {
     "@reaatech/session-continuity": "workspace:*",
-    "@aws-sdk/client-dynamodb": "^3.1079.0",
+    "@aws-sdk/client-dynamodb": "^3.1110.0",
     "@aws-sdk/lib-dynamodb": "^3.1079.0",
     "typescript": "^6.0.3",
     "vitest": "^3.2.6"
