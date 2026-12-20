@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/session-continuity-storage-dynamodb",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "DynamoDB storage adapter for session-continuity-kit",
   "type": "module",
   "license": "MIT",

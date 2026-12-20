@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/session-continuity",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Core abstractions and session management for session-continuity-kit",
   "type": "module",
   "license": "MIT",

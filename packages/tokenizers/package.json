@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/session-continuity-tokenizers",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Token counting utilities for session-continuity-kit",
   "type": "module",
   "license": "MIT",
