@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { DynamoDBAdapter } from '../src/DynamoDBAdapter.js';
-import type { Session } from '@reaatech/session-continuity';
 import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
+import type { Session } from '@reaatech/session-continuity';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DynamoDBAdapter } from '../src/DynamoDBAdapter.js';
 
 /**
  * Mock DynamoDB client that sorts query results by sort key (SK) honoring
@@ -38,14 +38,14 @@ function createSortingClient() {
           }
           // Real DynamoDB returns range items ordered by SK; reverse for ScanIndexForward=false.
           results = results.sort((a, b) =>
-            (a.SK as string) < (b.SK as string) ? -1 : (a.SK as string) > (b.SK as string) ? 1 : 0
+            (a.SK as string) < (b.SK as string) ? -1 : (a.SK as string) > (b.SK as string) ? 1 : 0,
           );
           if (input.ScanIndexForward === false) results.reverse();
           return { Items: results };
         }
 
         return {};
-      }
+      },
     ),
   };
 }

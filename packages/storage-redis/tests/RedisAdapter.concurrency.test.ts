@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { RedisAdapter } from '../src/RedisAdapter.js';
-import { ConcurrencyError } from '@reaatech/session-continuity';
 import type { Session } from '@reaatech/session-continuity';
+import { ConcurrencyError } from '@reaatech/session-continuity';
 import type { RedisClientType } from 'redis';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { RedisAdapter } from '../src/RedisAdapter.js';
 
 /**
  * Mock Redis client supporting hashes plus WATCH/MULTI/EXEC, so the optimistic
@@ -74,7 +74,7 @@ describe('RedisAdapter — optimistic concurrency (#3)', () => {
     const s = await adapter.createSession(sessionData());
     await adapter.updateSession(s.id, { status: 'paused', version: 2 }, { expectedVersion: 1 });
     await expect(
-      adapter.updateSession(s.id, { status: 'completed', version: 2 }, { expectedVersion: 1 })
+      adapter.updateSession(s.id, { status: 'completed', version: 2 }, { expectedVersion: 1 }),
     ).rejects.toThrow(ConcurrencyError);
   });
 
@@ -82,7 +82,7 @@ describe('RedisAdapter — optimistic concurrency (#3)', () => {
     const s = await adapter.createSession(sessionData());
     await adapter.updateSession(s.id, { status: 'paused', version: 2 }, { expectedVersion: 1 });
     await expect(
-      adapter.updateSession(s.id, { status: 'completed' }, { expectedVersion: 1 })
+      adapter.updateSession(s.id, { status: 'completed' }, { expectedVersion: 1 }),
     ).rejects.toMatchObject({ expectedVersion: 1, actualVersion: 2 });
   });
 
@@ -91,7 +91,7 @@ describe('RedisAdapter — optimistic concurrency (#3)', () => {
     const updated = await adapter.updateSession(
       s.id,
       { status: 'completed', version: 2 },
-      { expectedVersion: 1 }
+      { expectedVersion: 1 },
     );
     expect(updated.status).toBe('completed');
     expect(updated.version).toBe(2);
@@ -103,13 +103,13 @@ describe('RedisAdapter — optimistic concurrency (#3)', () => {
     const racingAdapter = new RedisAdapter({ client: racingClient as unknown as RedisClientType });
     const s = await racingAdapter.createSession(sessionData());
     await expect(
-      racingAdapter.updateSession(s.id, { status: 'completed' }, { expectedVersion: 1 })
+      racingAdapter.updateSession(s.id, { status: 'completed' }, { expectedVersion: 1 }),
     ).rejects.toThrow(ConcurrencyError);
   });
 
   it('throws when the session does not exist', async () => {
     await expect(
-      adapter.updateSession('missing', { status: 'completed' }, { expectedVersion: 1 })
+      adapter.updateSession('missing', { status: 'completed' }, { expectedVersion: 1 }),
     ).rejects.toThrow();
   });
 

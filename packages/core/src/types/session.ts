@@ -71,8 +71,8 @@ export interface SessionMetadata<T = Record<string, unknown>> {
   custom?: T;
 }
 
-import type { TokenBudgetConfig } from './token.js';
 import type { CompressionConfig, CompressionStrategyType } from './compression.js';
+import type { TokenBudgetConfig } from './token.js';
 
 /**
  * Cached result of the most recent compression pass. Lets {@link Session}

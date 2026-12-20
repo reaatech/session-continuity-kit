@@ -1,11 +1,10 @@
 export {
   calculateMessageTokens,
   compareMessages,
-  preserveSystemMessages,
   fitMessagesWithinBudget,
+  preserveSystemMessages,
 } from './CompressionStrategy.js';
-
+export { HybridStrategy } from './HybridStrategy.js';
 export { SlidingWindowStrategy } from './SlidingWindowStrategy.js';
 export { SummarizationStrategy } from './SummarizationStrategy.js';
-export { HybridStrategy } from './HybridStrategy.js';
-export { type SummarizerService } from './SummarizerService.js';
+export type { SummarizerService } from './SummarizerService.js';

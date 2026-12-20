@@ -1,6 +1,5 @@
-import type { TokenCounter } from '@reaatech/session-continuity';
-import type { Message } from '@reaatech/session-continuity';
 import { createRequire } from 'node:module';
+import type { Message, TokenCounter } from '@reaatech/session-continuity';
 import { extractTextFromContent } from './utils.js';
 
 /**
@@ -28,7 +27,7 @@ export class AnthropicTokenizer implements TokenCounter {
       const { getTokenizer } = require('@anthropic-ai/tokenizer');
       this.encoding = getTokenizer();
     }
-    return this.encoding!;
+    return this.encoding;
   }
 
   /**

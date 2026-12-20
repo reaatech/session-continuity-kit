@@ -8,7 +8,7 @@
   "homepage": "https://github.com/reaatech/session-continuity-kit/tree/main/packages/storage-redis#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/reaatech/session-continuity-kit.git",
+    "url": "https://github.com/reaatech/session-continuity-kit.git",
     "directory": "packages/storage-redis"
   },
   "bugs": {
@@ -36,7 +36,8 @@
     "build": "tsup",
     "test": "vitest run",
     "type-check": "tsc --noEmit",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "test:coverage": "vitest run --coverage"
   },
   "peerDependencies": {
     "@reaatech/session-continuity": "workspace:^",
@@ -44,14 +45,17 @@
   },
   "devDependencies": {
     "@reaatech/session-continuity": "workspace:*",
-    "redis": "^6.1.0",
-    "typescript": "^6.0.3",
-    "vitest": "^3.2.6"
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "redis": "^6.4.0",
+    "tsup": "^9.0.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "access": "public"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.18.0"
   }
 }

@@ -207,7 +207,7 @@ Pure utility for calculating which messages fit within token constraints.
 export class MessageWindow {
   constructor(
     private config: MessageWindowConfig,
-    private tokenCounter: TokenCounter
+    private tokenCounter: TokenCounter,
   ) {}
 
   getFittedMessages(messages: Message[]): Message[] {
@@ -263,7 +263,7 @@ Manages token budget calculations and enforcement.
 export class TokenBudget {
   constructor(
     private config: TokenBudgetConfig,
-    private tokenCounter: TokenCounter
+    private tokenCounter: TokenCounter,
   ) {}
 
   wouldExceedBudget(currentTokens: number, additionalTokens: number): boolean {
@@ -305,7 +305,7 @@ export interface ICompressionStrategy {
   compress(
     messages: Message[],
     config: CompressionConfig,
-    tokenCounter: TokenCounter
+    tokenCounter: TokenCounter,
   ): Promise<CompressionResult>;
 
   readonly type: CompressionStrategyType;
@@ -348,7 +348,7 @@ export class SlidingWindowStrategy implements ICompressionStrategy {
   async compress(
     messages: Message[],
     config: CompressionConfig,
-    tokenCounter: TokenCounter
+    tokenCounter: TokenCounter,
   ): Promise<CompressionResult> {
     const originalTokenCount = tokenCounter.countMessages(messages);
 
@@ -428,7 +428,7 @@ export class SummarizationStrategy implements ICompressionStrategy {
   async compress(
     messages: Message[],
     config: CompressionConfig,
-    tokenCounter: TokenCounter
+    tokenCounter: TokenCounter,
   ): Promise<CompressionResult> {
     const originalTokenCount = tokenCounter.countMessages(messages);
 
@@ -507,7 +507,7 @@ export class HybridStrategy implements ICompressionStrategy {
   async compress(
     messages: Message[],
     config: CompressionConfig,
-    tokenCounter: TokenCounter
+    tokenCounter: TokenCounter,
   ): Promise<CompressionResult> {
     const originalTokenCount = tokenCounter.countMessages(messages);
 
@@ -579,7 +579,7 @@ export interface IStorageAdapter {
   updateSession(
     id: SessionId,
     updates: Partial<Session>,
-    options?: UpdateSessionOptions // { expectedVersion } — optimistic concurrency
+    options?: UpdateSessionOptions, // { expectedVersion } — optimistic concurrency
   ): Promise<Session>;
   deleteSession(id: SessionId): Promise<void>;
   listSessions(filters?: SessionFilters): Promise<Session[]>;
@@ -587,13 +587,13 @@ export interface IStorageAdapter {
   // Message management
   addMessage(
     sessionId: SessionId,
-    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>
+    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>,
   ): Promise<Message>;
   getMessages(sessionId: SessionId, options?: MessageQueryOptions): Promise<Message[]>;
   updateMessage(
     sessionId: SessionId,
     messageId: MessageId,
-    updates: Partial<Message>
+    updates: Partial<Message>,
   ): Promise<Message>;
   deleteMessage(sessionId: SessionId, messageId: MessageId): Promise<void>;
   deleteAllMessages(sessionId: SessionId): Promise<void>;
@@ -1182,7 +1182,7 @@ export class CustomCompressionStrategy implements ICompressionStrategy {
   async compress(
     messages: Message[],
     config: CompressionConfig,
-    tokenCounter: TokenCounter
+    tokenCounter: TokenCounter,
   ): Promise<CompressionResult> {
     // Your custom compression logic
     return {
@@ -1202,7 +1202,7 @@ export class CustomCompressionStrategy implements ICompressionStrategy {
 ```typescript
 export class CustomStorageAdapter implements IStorageAdapter {
   async createSession(
-    session: Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'>
+    session: Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'>,
   ): Promise<Session> {
     // Your storage logic
   }

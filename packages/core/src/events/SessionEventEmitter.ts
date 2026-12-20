@@ -1,5 +1,5 @@
-import type { SessionEvent, SessionEventPayload, EventHandler } from '../types/events.js';
 import type { Logger } from '../types/config.js';
+import type { EventHandler, SessionEvent, SessionEventPayload } from '../types/events.js';
 
 /**
  * Typed event emitter for session lifecycle events.
@@ -38,7 +38,7 @@ export class SessionEventEmitter {
     if (!this.handlers.has(event)) {
       this.handlers.set(event, new Set());
     }
-    this.handlers.get(event)!.add(handler);
+    this.handlers.get(event)?.add(handler);
   }
 
   /**

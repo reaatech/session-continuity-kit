@@ -1,11 +1,11 @@
-import type { Session, SessionId, Message, MessageId } from '../types/session.js';
+import { ValidationError } from '../types/errors.js';
+import type { Message, MessageId, Session, SessionId } from '../types/session.js';
 import type {
   IStorageAdapter,
-  SessionFilters,
   MessageQueryOptions,
+  SessionFilters,
   UpdateSessionOptions,
 } from '../types/storage.js';
-import { ValidationError } from '../types/errors.js';
 
 /**
  * Repository that wraps an {@link IStorageAdapter} with validation.
@@ -52,7 +52,7 @@ export class SessionRepository {
   async updateSession(
     id: SessionId,
     updates: Partial<Session>,
-    options?: UpdateSessionOptions
+    options?: UpdateSessionOptions,
   ): Promise<Session> {
     return this.storage.updateSession(id, updates, options);
   }
@@ -116,7 +116,7 @@ export class SessionRepository {
   async updateMessage(
     sessionId: SessionId,
     messageId: MessageId,
-    updates: Partial<Message>
+    updates: Partial<Message>,
   ): Promise<Message> {
     return this.storage.updateMessage(sessionId, messageId, updates);
   }

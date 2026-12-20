@@ -1,4 +1,4 @@
-import type { Message } from '../types/session.js';
+import { randomUUID } from 'node:crypto';
 import type {
   CompressionConfig,
   CompressionResult,
@@ -6,9 +6,9 @@ import type {
   ICompressionStrategy,
   SummarizerService,
 } from '../types/compression.js';
-import type { TokenCounter } from '../types/token.js';
-import { randomUUID } from 'node:crypto';
 import { CompressionError } from '../types/errors.js';
+import type { Message } from '../types/session.js';
+import type { TokenCounter } from '../types/token.js';
 import { compareMessages, preserveSystemMessages } from './CompressionStrategy.js';
 import { SlidingWindowStrategy } from './SlidingWindowStrategy.js';
 
@@ -32,7 +32,7 @@ export class HybridStrategy implements ICompressionStrategy {
 
   constructor(
     private summarizer: SummarizerService,
-    private fallbackStrategy: ICompressionStrategy = new SlidingWindowStrategy()
+    private fallbackStrategy: ICompressionStrategy = new SlidingWindowStrategy(),
   ) {}
 
   /**
@@ -48,7 +48,7 @@ export class HybridStrategy implements ICompressionStrategy {
   async compress(
     messages: Message[],
     config: CompressionConfig,
-    tokenCounter: TokenCounter
+    tokenCounter: TokenCounter,
   ): Promise<CompressionResult> {
     if (config.strategy !== 'hybrid') {
       throw new CompressionError('HybridStrategy requires strategy: hybrid');
@@ -125,7 +125,7 @@ export class HybridStrategy implements ICompressionStrategy {
       const fallbackResult = await this.fallbackStrategy.compress(
         compressedMessages,
         { strategy: 'sliding_window', targetTokens, maxMessages },
-        tokenCounter
+        tokenCounter,
       );
       compressedMessages = fallbackResult.compressedMessages;
       compressedTokenCount = fallbackResult.compressedTokenCount;

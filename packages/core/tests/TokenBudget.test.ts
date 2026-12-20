@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { TokenBudget } from '../src/session/TokenBudget.js';
 import type { TokenBudgetConfig } from '../src/types/token.js';
 

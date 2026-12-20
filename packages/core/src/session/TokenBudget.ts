@@ -1,4 +1,4 @@
-import type { TokenBudgetConfig, BudgetStatus } from '../types/token.js';
+import type { BudgetStatus, TokenBudgetConfig } from '../types/token.js';
 
 export class TokenBudget {
   constructor(private config: TokenBudgetConfig) {}

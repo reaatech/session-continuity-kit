@@ -1,17 +1,17 @@
+import { randomUUID } from 'node:crypto';
+import type { Firestore, Query } from '@google-cloud/firestore';
 import type {
-  Session,
-  SessionId,
+  HealthStatus,
+  IStorageAdapter,
   Message,
   MessageId,
-  IStorageAdapter,
-  SessionFilters,
   MessageQueryOptions,
+  Session,
+  SessionFilters,
+  SessionId,
   UpdateSessionOptions,
-  HealthStatus,
 } from '@reaatech/session-continuity';
-import { StorageError, ConcurrencyError } from '@reaatech/session-continuity';
-import type { Firestore, Query } from '@google-cloud/firestore';
-import { randomUUID } from 'node:crypto';
+import { ConcurrencyError, StorageError } from '@reaatech/session-continuity';
 
 /**
  * Configuration for the Firestore storage adapter.
@@ -52,7 +52,7 @@ export class FirestoreAdapter implements IStorageAdapter {
    * @returns The created session
    */
   async createSession(
-    session: Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'>
+    session: Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'>,
   ): Promise<Session> {
     try {
       const docRef = this.firestore.collection('sessions').doc();
@@ -110,7 +110,7 @@ export class FirestoreAdapter implements IStorageAdapter {
   async updateSession(
     id: SessionId,
     updates: Partial<Session>,
-    options?: UpdateSessionOptions
+    options?: UpdateSessionOptions,
   ): Promise<Session> {
     const expectedVersion = options?.expectedVersion;
     try {
@@ -172,7 +172,9 @@ export class FirestoreAdapter implements IStorageAdapter {
       for (let i = 0; i < messageDocs.length; i += BATCH_SIZE) {
         const batch = this.firestore.batch();
         const chunk = messageDocs.slice(i, i + BATCH_SIZE);
-        chunk.forEach((doc) => batch.delete(doc.ref));
+        chunk.forEach((doc) => {
+          batch.delete(doc.ref);
+        });
         if (i + BATCH_SIZE >= messageDocs.length) {
           // Last chunk: also delete the session
           batch.delete(sessionRef);
@@ -248,7 +250,7 @@ export class FirestoreAdapter implements IStorageAdapter {
    */
   async addMessage(
     sessionId: SessionId,
-    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>
+    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>,
   ): Promise<Message> {
     try {
       const now = new Date();
@@ -356,7 +358,7 @@ export class FirestoreAdapter implements IStorageAdapter {
   async updateMessage(
     sessionId: SessionId,
     messageId: MessageId,
-    updates: Partial<Message>
+    updates: Partial<Message>,
   ): Promise<Message> {
     try {
       const docRef = this.firestore
@@ -419,7 +421,9 @@ export class FirestoreAdapter implements IStorageAdapter {
       for (let i = 0; i < messageDocs.length; i += BATCH_SIZE) {
         const batch = this.firestore.batch();
         const chunk = messageDocs.slice(i, i + BATCH_SIZE);
-        chunk.forEach((doc) => batch.delete(doc.ref));
+        chunk.forEach((doc) => {
+          batch.delete(doc.ref);
+        });
         await batch.commit();
       }
     } catch (err) {

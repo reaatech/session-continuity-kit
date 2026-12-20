@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { MockSummarizerService } from '../src/compression/SummarizerService.js';
 import type { Message } from '../src/types/session.js';
 

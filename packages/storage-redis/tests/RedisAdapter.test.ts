@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { RedisAdapter } from '../src/RedisAdapter.js';
 import type { Session } from '@reaatech/session-continuity';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { RedisAdapter } from '../src/RedisAdapter.js';
 
 describe('RedisAdapter', () => {
   let adapter: RedisAdapter;
@@ -45,18 +45,18 @@ describe('RedisAdapter', () => {
         const existing = zsets.get(key) ?? [];
         zsets.set(
           key,
-          existing.filter((m) => m.value !== value)
+          existing.filter((m) => m.value !== value),
         );
       }),
       zRange: vi.fn(
         async (key: string, start: number, stop: number, options?: { REV?: boolean }) => {
           const existing = zsets.get(key) ?? [];
           const sorted = existing.sort((a, b) =>
-            options?.REV ? b.score - a.score : a.score - b.score
+            options?.REV ? b.score - a.score : a.score - b.score,
           );
           const end = stop === -1 ? sorted.length : stop + 1;
           return sorted.slice(start, end).map((m) => m.value);
-        }
+        },
       ),
       zRevRange: vi.fn(async (key: string, start: number, stop: number) => {
         const existing = zsets.get(key) ?? [];
@@ -130,7 +130,7 @@ describe('RedisAdapter', () => {
 
     const retrieved = await adapter.getSession(created.id);
     expect(retrieved).not.toBeNull();
-    expect(retrieved!.id).toBe(created.id);
+    expect(retrieved?.id).toBe(created.id);
   });
 
   it('returns null for missing session', async () => {
@@ -266,7 +266,7 @@ describe('RedisAdapter', () => {
     });
 
     await expect(failingAdapter.createSession(createSessionData())).rejects.toThrow(
-      'Failed to create session'
+      'Failed to create session',
     );
   });
 });

@@ -4,7 +4,7 @@ export class SessionError extends Error {
   constructor(
     message: string,
     public readonly code: string,
-    public readonly cause?: Error
+    public readonly cause?: Error,
   ) {
     super(message);
     this.name = 'SessionError';
@@ -22,7 +22,7 @@ export class TokenBudgetExceededError extends SessionError {
   constructor(
     public readonly used: number,
     public readonly limit: number,
-    public readonly overage: number
+    public readonly overage: number,
   ) {
     super(`Token budget exceeded: ${used}/${limit} (+${overage} over)`, 'TOKEN_BUDGET_EXCEEDED');
     this.name = 'TokenBudgetExceededError';
@@ -33,7 +33,7 @@ export class StorageError extends SessionError {
   constructor(
     message: string,
     public readonly adapter: string,
-    cause?: Error
+    cause?: Error,
   ) {
     super(message, 'STORAGE_ERROR', cause);
     this.name = 'StorageError';
@@ -70,11 +70,11 @@ export class ConcurrencyError extends SessionError {
   constructor(
     public readonly sessionId: SessionId,
     public readonly expectedVersion: number,
-    public readonly actualVersion: number
+    public readonly actualVersion: number,
   ) {
     super(
       `Concurrent modification of session ${sessionId}: expected version ${expectedVersion}, found ${actualVersion}`,
-      'CONCURRENCY_CONFLICT'
+      'CONCURRENCY_CONFLICT',
     );
     this.name = 'ConcurrencyError';
   }

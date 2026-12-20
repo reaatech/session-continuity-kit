@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { DynamoDBAdapter } from '../src/DynamoDBAdapter.js';
 import type { Session } from '@reaatech/session-continuity';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { DynamoDBAdapter } from '../src/DynamoDBAdapter.js';
 
 describe('DynamoDBAdapter', () => {
   let adapter: DynamoDBAdapter;
@@ -16,7 +16,7 @@ describe('DynamoDBAdapter', () => {
 
           if (name === 'PutCommand') {
             const existingIdx = items.findIndex(
-              (i) => i.PK === input.Item?.PK && i.SK === input.Item?.SK
+              (i) => i.PK === input.Item?.PK && i.SK === input.Item?.SK,
             );
             if (existingIdx >= 0) {
               items[existingIdx] = { ...items[existingIdx], ...input.Item };
@@ -110,7 +110,7 @@ describe('DynamoDBAdapter', () => {
           }
 
           return {};
-        }
+        },
       ),
     };
   }
@@ -138,7 +138,7 @@ describe('DynamoDBAdapter', () => {
 
     const retrieved = await adapter.getSession(created.id);
     expect(retrieved).not.toBeNull();
-    expect(retrieved!.id).toBe(created.id);
+    expect(retrieved?.id).toBe(created.id);
   });
 
   it('returns null for missing session', async () => {
@@ -221,7 +221,7 @@ describe('DynamoDBAdapter', () => {
     const resourceClient = createMockClient();
     resourceClient.send = vi.fn(async () => {
       const err = new Error('Not found');
-      (err as any).name = 'ResourceNotFoundException';
+      Object.assign(err, { name: 'ResourceNotFoundException' });
       throw err;
     });
     const resourceAdapter = new DynamoDBAdapter({
@@ -269,7 +269,7 @@ describe('DynamoDBAdapter', () => {
     });
 
     await expect(failingAdapter.createSession(createSessionData())).rejects.toThrow(
-      'Failed to create session'
+      'Failed to create session',
     );
   });
 

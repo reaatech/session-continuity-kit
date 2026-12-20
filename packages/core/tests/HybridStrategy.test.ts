@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { HybridStrategy } from '../src/compression/HybridStrategy.js';
 import type { Message, SummarizerService } from '../src/types/index.js';
 import type { TokenCounter } from '../src/types/token.js';
@@ -6,7 +6,7 @@ import type { TokenCounter } from '../src/types/token.js';
 function createMessage(
   content: string,
   role: Message['role'] = 'user',
-  overrides?: Partial<Message>
+  overrides?: Partial<Message>,
 ): Message {
   return {
     id: `msg-${content}`,
@@ -26,7 +26,7 @@ const mockTokenCounter: TokenCounter = {
         sum +
         (typeof m.content === 'string' ? m.content.length : JSON.stringify(m.content).length) +
         3,
-      0
+      0,
     ) + 3,
   model: 'mock',
   tokenizer: 'mock',
@@ -48,7 +48,7 @@ describe('HybridStrategy', () => {
         targetTokens: 1000,
         summarizer: mockSummarizer,
       },
-      mockTokenCounter
+      mockTokenCounter,
     );
 
     expect(result.compressedMessages).toEqual(messages);
@@ -65,9 +65,9 @@ describe('HybridStrategy', () => {
         {
           strategy: 'sliding_window',
           targetTokens: 100,
-        } as any,
-        mockTokenCounter
-      )
+        } as never,
+        mockTokenCounter,
+      ),
     ).rejects.toThrow('HybridStrategy requires strategy: hybrid');
   });
 
@@ -85,20 +85,20 @@ describe('HybridStrategy', () => {
     const result = await strategy.compress(
       [systemMsg, oldMsg1, oldMsg2, recentMsg],
       { strategy: 'hybrid', targetTokens: 80, maxMessages: 2, summarizer: mockSummarizer },
-      mockTokenCounter
+      mockTokenCounter,
     );
 
     // System message should be preserved
     expect(
-      result.compressedMessages.some((m) => m.role === 'system' && m.content === 'You are helpful')
+      result.compressedMessages.some((m) => m.role === 'system' && m.content === 'You are helpful'),
     ).toBe(true);
     // Recent message should be kept
     expect(result.compressedMessages.some((m) => m.content === 'C'.repeat(10))).toBe(true);
     // Summary message should be present
     expect(
       result.compressedMessages.some(
-        (m) => m.role === 'system' && (m.content as string).includes('Summary')
-      )
+        (m) => m.role === 'system' && (m.content as string).includes('Summary'),
+      ),
     ).toBe(true);
     expect(result.summary).toBeDefined();
   });
@@ -110,13 +110,13 @@ describe('HybridStrategy', () => {
     };
 
     const messages = Array.from({ length: 5 }, (_, i) =>
-      createMessage('A'.repeat(100), 'user', { createdAt: new Date(2024, 0, i + 1) })
+      createMessage('A'.repeat(100), 'user', { createdAt: new Date(2024, 0, i + 1) }),
     );
 
     const result = await strategy.compress(
       messages,
       { strategy: 'hybrid', targetTokens: 50, maxMessages: 2, summarizer },
-      mockTokenCounter
+      mockTokenCounter,
     );
 
     // Should have compressed to fit within budget
@@ -134,7 +134,7 @@ describe('HybridStrategy', () => {
         targetTokens: 100,
         summarizer: mockSummarizer,
       },
-      mockTokenCounter
+      mockTokenCounter,
     );
 
     expect(result.compressedMessages).toEqual([]);
@@ -151,7 +151,7 @@ describe('HybridStrategy', () => {
     const result = await strategy.compress(
       messages,
       { strategy: 'hybrid', targetTokens: 50, maxMessages: 5, summarizer: mockSummarizer },
-      mockTokenCounter
+      mockTokenCounter,
     );
 
     expect(result.summary).toBeUndefined();
@@ -174,7 +174,7 @@ describe('HybridStrategy', () => {
         summarizer: mockSummarizer,
         summarizationPrompt: 'Custom prompt',
       },
-      mockTokenCounter
+      mockTokenCounter,
     );
 
     expect(mockSummarizer.summarize).toHaveBeenCalledWith(expect.any(Array), 'Custom prompt');

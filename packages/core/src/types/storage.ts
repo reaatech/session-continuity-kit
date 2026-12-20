@@ -1,5 +1,11 @@
-import type { Session, SessionId, SessionStatus } from './session.js';
-import type { Message, MessageId, MessageRole } from './session.js';
+import type {
+  Message,
+  MessageId,
+  MessageRole,
+  Session,
+  SessionId,
+  SessionStatus,
+} from './session.js';
 
 /** Storage adapter interface */
 export interface IStorageAdapter {
@@ -24,7 +30,7 @@ export interface IStorageAdapter {
   updateSession(
     id: SessionId,
     updates: Partial<Session>,
-    options?: UpdateSessionOptions
+    options?: UpdateSessionOptions,
   ): Promise<Session>;
 
   /**
@@ -42,7 +48,7 @@ export interface IStorageAdapter {
    */
   addMessage(
     sessionId: SessionId,
-    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>
+    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>,
   ): Promise<Message>;
 
   /**
@@ -56,7 +62,7 @@ export interface IStorageAdapter {
   updateMessage(
     sessionId: SessionId,
     messageId: MessageId,
-    updates: Partial<Message>
+    updates: Partial<Message>,
   ): Promise<Message>;
 
   /**

@@ -1,7 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@reaatech/session-continuity": ["./packages/core/src/index.ts"],
       "@reaatech/session-continuity-storage-memory": ["./packages/storage-memory/src/index.ts"],

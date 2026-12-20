@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { FirestoreAdapter } from '../src/FirestoreAdapter.js';
-import type { Session } from '@reaatech/session-continuity';
 import type { Firestore } from '@google-cloud/firestore';
+import type { Session } from '@reaatech/session-continuity';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FirestoreAdapter } from '../src/FirestoreAdapter.js';
 
 /**
  * Mock Firestore whose message queries reproduce Firestore's real ordering:
@@ -12,7 +12,7 @@ function createOrderingFirestore() {
   const docs = new Map<string, Record<string, unknown>>();
 
   const docRef = (path: string) => ({
-    id: path.split('/').pop()!,
+    id: path.split('/').at(-1) ?? '',
     path,
     get: vi.fn(async () => ({ exists: docs.has(path), data: () => docs.get(path) ?? null })),
     set: vi.fn(async (data: Record<string, unknown>) => {
@@ -32,7 +32,7 @@ function createOrderingFirestore() {
     offset: vi.fn(() => queryFor(prefix, dir)),
     get: vi.fn(async () => {
       const entries = [...docs.entries()]
-        .filter(([key]) => key.startsWith(prefix + '/'))
+        .filter(([key]) => key.startsWith(`${prefix}/`))
         .sort(([ka, va], [kb, vb]) => {
           const ta = (va.createdAt as Date).getTime();
           const tb = (vb.createdAt as Date).getTime();
@@ -43,7 +43,7 @@ function createOrderingFirestore() {
         });
       return {
         docs: entries.map(([key, value]) => ({
-          id: key.split('/').pop()!,
+          id: key.split('/').at(-1) ?? '',
           data: () => value,
           ref: docRef(key),
         })),

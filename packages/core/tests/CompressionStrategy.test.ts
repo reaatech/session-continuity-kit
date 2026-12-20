@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   calculateMessageTokens,
-  preserveSystemMessages,
+  compareMessages,
   fitMessagesWithinBudget,
+  preserveSystemMessages,
 } from '../src/compression/CompressionStrategy.js';
 import type { Message } from '../src/types/session.js';
 import type { TokenCounter } from '../src/types/token.js';
@@ -96,6 +97,24 @@ describe('calculateMessageTokens', () => {
     const base = mockCounter.count('Result');
     const toolResult = mockCounter.count('Sunny weather');
     expect(calculateMessageTokens(message, mockCounter)).toBe(base + toolResult);
+  });
+});
+
+describe('compareMessages', () => {
+  const message = (id: string, sequence?: number): Message => ({
+    id,
+    sessionId: 's1',
+    role: 'user',
+    content: 'test',
+    createdAt: new Date(0),
+    sequence,
+  });
+
+  it('uses sequence, id order, and equality for deterministic ties', () => {
+    expect(compareMessages(message('b', 1), message('a', 2))).toBe(-1);
+    expect(compareMessages(message('a'), message('b'))).toBe(-1);
+    expect(compareMessages(message('b'), message('a'))).toBe(1);
+    expect(compareMessages(message('a'), message('a'))).toBe(0);
   });
 });
 

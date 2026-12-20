@@ -1,10 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { MemoryAdapter } from '../src/MemoryAdapter.js';
-import { ConcurrencyError } from '@reaatech/session-continuity';
 import type { Session } from '@reaatech/session-continuity';
+import { ConcurrencyError } from '@reaatech/session-continuity';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { MemoryAdapter } from '../src/MemoryAdapter.js';
 
 function sessionData(
-  overrides: Partial<Session> = {}
+  overrides: Partial<Session> = {},
 ): Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'> {
   return {
     status: 'active',
@@ -61,7 +61,7 @@ describe('MemoryAdapter — optimistic concurrency (#3)', () => {
     await adapter.updateSession(s.id, { status: 'paused', version: 2 });
     // A writer still holding version 1 is rejected.
     await expect(
-      adapter.updateSession(s.id, { status: 'completed' }, { expectedVersion: 1 })
+      adapter.updateSession(s.id, { status: 'completed' }, { expectedVersion: 1 }),
     ).rejects.toThrow(ConcurrencyError);
   });
 
@@ -70,7 +70,7 @@ describe('MemoryAdapter — optimistic concurrency (#3)', () => {
     const updated = await adapter.updateSession(
       s.id,
       { status: 'completed', version: 2 },
-      { expectedVersion: 1 }
+      { expectedVersion: 1 },
     );
     expect(updated.status).toBe('completed');
     expect(updated.version).toBe(2);

@@ -1,11 +1,11 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { SessionManager } from '../src/session/SessionManager.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryAdapter } from '../../storage-memory/src/MemoryAdapter.js';
 import { EstimateTokenizer } from '../../tokenizers/src/EstimateTokenizer.js';
-import { SessionNotFoundError, ValidationError } from '../src/types/errors.js';
-import type { TokenCounter } from '../src/types/token.js';
-import type { Message } from '../src/types/session.js';
+import { SessionManager } from '../src/session/SessionManager.js';
 import type { SummarizerService } from '../src/types/compression.js';
+import { SessionNotFoundError, ValidationError } from '../src/types/errors.js';
+import type { Message } from '../src/types/session.js';
+import type { TokenCounter } from '../src/types/token.js';
 
 /** Deterministic tokenizer: 1 token per character. */
 function charTokenizer(): TokenCounter {
@@ -16,7 +16,7 @@ function charTokenizer(): TokenCounter {
     countMessages: (messages: Message[]) =>
       messages.reduce(
         (sum, m) => sum + (m.tokenCount ?? (typeof m.content === 'string' ? m.content.length : 0)),
-        0
+        0,
       ),
   };
 }
@@ -124,7 +124,7 @@ describe('SessionManager — surfaced repository methods (#5)', () => {
   it('throws when updating a message that does not exist', async () => {
     const s = await manager.createSession();
     await expect(manager.updateMessage(s.id, 'nope', { content: 'x' })).rejects.toThrow(
-      ValidationError
+      ValidationError,
     );
   });
 

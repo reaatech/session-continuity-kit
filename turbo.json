@@ -9,11 +9,15 @@
     "test": {
       "dependsOn": ["build"]
     },
-    "type-check": {
-      "dependsOn": []
-    },
     "clean": {
       "cache": false
-    }
-  }
+    },
+    "test:coverage": {
+      "dependsOn": ["build"],
+      "outputs": ["coverage/**"]
+    },
+    "lint": {},
+    "typecheck": {}
+  },
+  "globalPassThroughEnv": ["RUNNER_TEMP"]
 }

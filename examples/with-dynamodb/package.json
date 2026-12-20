@@ -7,13 +7,13 @@
     "start": "tsx index.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1194.0",
+    "@aws-sdk/lib-dynamodb": "^3.1194.0",
     "@reaatech/session-continuity": "workspace:*",
     "@reaatech/session-continuity-storage-dynamodb": "workspace:*",
-    "@reaatech/session-continuity-tokenizers": "workspace:*",
-    "@aws-sdk/client-dynamodb": "^3.1079.0",
-    "@aws-sdk/lib-dynamodb": "^3.1079.0"
+    "@reaatech/session-continuity-tokenizers": "workspace:*"
   },
   "devDependencies": {
-    "tsx": "^4.23.0"
+    "tsx": "^4.23.16"
   }
 }

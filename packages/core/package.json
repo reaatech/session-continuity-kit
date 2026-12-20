@@ -8,7 +8,7 @@
   "homepage": "https://github.com/reaatech/session-continuity-kit/tree/main/packages/core#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/reaatech/session-continuity-kit.git",
+    "url": "https://github.com/reaatech/session-continuity-kit.git",
     "directory": "packages/core"
   },
   "bugs": {
@@ -40,17 +40,21 @@
     "build": "tsup",
     "test": "vitest run",
     "type-check": "tsc --noEmit",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {},
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
-    "typescript": "^6.0.3",
-    "vitest": "^3.2.6"
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "^5.1.2",
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "@vitest/coverage-v8": "5.1.2"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.18.0"
   }
 }

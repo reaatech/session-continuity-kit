@@ -1,18 +1,17 @@
 import crypto from 'node:crypto';
+import type { DynamoDBDocumentClient, QueryCommandInput } from '@aws-sdk/lib-dynamodb';
 import type {
-  Session,
-  SessionId,
+  HealthStatus,
+  IStorageAdapter,
   Message,
   MessageId,
-  IStorageAdapter,
-  SessionFilters,
   MessageQueryOptions,
+  Session,
+  SessionFilters,
+  SessionId,
   UpdateSessionOptions,
-  HealthStatus,
 } from '@reaatech/session-continuity';
-import { StorageError, ConcurrencyError } from '@reaatech/session-continuity';
-import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
-import type { QueryCommandInput } from '@aws-sdk/lib-dynamodb';
+import { ConcurrencyError, StorageError } from '@reaatech/session-continuity';
 
 /**
  * Configuration for the DynamoDB storage adapter.
@@ -52,7 +51,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
    * @returns The created session
    */
   async createSession(
-    session: Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'>
+    session: Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'>,
   ): Promise<Session> {
     try {
       const id = crypto.randomUUID();
@@ -82,7 +81,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
           TableName: this.tableName,
           Item: item,
           ConditionExpression: 'attribute_not_exists(PK)',
-        })
+        }),
       );
 
       return this.deserializeSession(item);
@@ -107,7 +106,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
             PK: `SESSION#${id}`,
             SK: 'META',
           },
-        })
+        }),
       );
 
       if (!result.Item) return null;
@@ -130,7 +129,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
   async updateSession(
     id: SessionId,
     updates: Partial<Session>,
-    options?: UpdateSessionOptions
+    options?: UpdateSessionOptions,
   ): Promise<Session> {
     const expectedVersion = options?.expectedVersion;
     try {
@@ -207,7 +206,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
           ...(conditionExpression
             ? { ReturnValuesOnConditionCheckFailure: 'ALL_OLD' as const }
             : {}),
-        })
+        }),
       );
 
       const updated = await this.getSession(id);
@@ -260,7 +259,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
             PK: `SESSION#${id}`,
             SK: 'META',
           },
-        })
+        }),
       );
     } catch (err) {
       throw new StorageError('Failed to delete session', 'dynamodb', err as Error);
@@ -289,7 +288,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
             },
             ScanIndexForward: false,
             Limit: filters.limit,
-          })
+          }),
         );
         let sessions = (result.Items ?? [])
           .map((item) => this.deserializeSession(item))
@@ -313,7 +312,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
             },
             ScanIndexForward: false,
             Limit: filters.limit,
-          })
+          }),
         );
         let sessions = (result.Items ?? [])
           .map((item) => this.deserializeSession(item))
@@ -334,7 +333,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
             ':sk': 'META',
           },
           Limit: filters?.limit,
-        })
+        }),
       );
 
       let sessions = (result.Items ?? [])
@@ -360,7 +359,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
    */
   async addMessage(
     sessionId: SessionId,
-    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>
+    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>,
   ): Promise<Message> {
     try {
       const createdAt = new Date();
@@ -385,7 +384,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
         new PutCommand({
           TableName: this.tableName,
           Item: item,
-        })
+        }),
       );
 
       return this.deserializeMessage(item);
@@ -463,7 +462,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
   async updateMessage(
     sessionId: SessionId,
     messageId: MessageId,
-    updates: Partial<Message>
+    updates: Partial<Message>,
   ): Promise<Message> {
     try {
       // Find the message first (we need its SK)
@@ -503,7 +502,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
           UpdateExpression: `SET ${expressionParts.join(', ')}`,
           ExpressionAttributeNames: names,
           ExpressionAttributeValues: values,
-        })
+        }),
       );
 
       const updatedMessages = await this.getMessages(sessionId);
@@ -540,7 +539,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
             PK: `SESSION#${sessionId}`,
             SK: `MSG#${message.createdAt.toISOString()}#${messageId}`,
           },
-        })
+        }),
       );
     } catch (err) {
       throw new StorageError('Failed to delete message', 'dynamodb', err as Error);
@@ -596,7 +595,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
             ':sk': 'META',
             ':ttl': Math.floor(before.getTime() / 1000),
           },
-        })
+        }),
       );
 
       return (result.Items ?? []).map((item) => item.id as string);
@@ -618,7 +617,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
         new GetCommand({
           TableName: this.tableName,
           Key: { PK: 'HEALTH#CHECK', SK: 'CHECK' },
-        })
+        }),
       );
       return {
         status: 'healthy',
@@ -669,7 +668,7 @@ export class DynamoDBAdapter implements IStorageAdapter {
   }
 
   private serializeSession(
-    session: Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'>
+    session: Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'>,
   ): Record<string, unknown> {
     const { participants, metadata, ...rest } = session as Record<string, unknown>;
     return {

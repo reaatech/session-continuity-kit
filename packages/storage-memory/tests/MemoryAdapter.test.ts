@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { MemoryAdapter } from '../src/MemoryAdapter.js';
 import type { Session } from '@reaatech/session-continuity';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryAdapter } from '../src/MemoryAdapter.js';
 
 describe('MemoryAdapter', () => {
   let adapter: MemoryAdapter;
@@ -131,7 +131,7 @@ describe('MemoryAdapter', () => {
 
   it('throws when updating message in missing session', async () => {
     await expect(adapter.updateMessage('missing', 'msg-1', { content: 'x' })).rejects.toThrow(
-      'Session not found'
+      'Session not found',
     );
   });
 
@@ -139,7 +139,7 @@ describe('MemoryAdapter', () => {
     const session = await adapter.createSession(createSessionData());
     await adapter.addMessage(session.id, { role: 'user', content: 'Hello' });
     await expect(adapter.updateMessage(session.id, 'missing', { content: 'x' })).rejects.toThrow(
-      'Message not found'
+      'Message not found',
     );
   });
 

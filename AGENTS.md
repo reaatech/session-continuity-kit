@@ -7,7 +7,7 @@
 - **GitHub**: [reaatech/session-continuity-kit](https://github.com/reaatech/session-continuity-kit)
 - **License**: MIT
 - **Package Manager**: pnpm
-- **Language**: TypeScript 5.3+
+- **Language**: TypeScript 7.x
 
 ## Development Principles
 
@@ -138,13 +138,12 @@ pnpm test
 
 ### 4. Release Process
 
-1. **Version bump**: Update version in package.json files
-2. **Changelog**: Update CHANGELOG.md with changes
-3. **Build**: `pnpm build` passes
-4. **Tests**: `pnpm test` passes
-5. **Tag**: Create git tag `vX.Y.Z`
-6. **Publish**: `pnpm -r publish` (requires npm access)
-7. **Release**: Create GitHub release with changelog
+1. **Changeset**: Add a changeset describing the package changes
+2. **Verify**: Build, tests, coverage, lint, audit, and packed-package checks pass
+3. **Merge**: Merge the modernization/feature PR, then the generated Version Packages PR
+4. **Publish**: Run the OIDC Release workflow; no npm token is required
+5. **Release**: Changesets creates `<package-name>@<version>` tags and GitHub releases
+6. **Mirror**: Verify the GitHub Packages mirror workflow succeeds
 
 ## Implementation Phases
 

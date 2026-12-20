@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { DynamoDBAdapter } from '../src/DynamoDBAdapter.js';
-import { ConcurrencyError } from '@reaatech/session-continuity';
-import type { Session } from '@reaatech/session-continuity';
 import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
+import type { Session } from '@reaatech/session-continuity';
+import { ConcurrencyError } from '@reaatech/session-continuity';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { DynamoDBAdapter } from '../src/DynamoDBAdapter.js';
 
 /**
  * Mock DynamoDB client that honors `ConditionExpression` for the optimistic
@@ -61,7 +61,7 @@ function createCasClient() {
         }
 
         return {};
-      }
+      },
     ),
   };
 }
@@ -88,7 +88,7 @@ describe('DynamoDBAdapter — optimistic concurrency (#3)', () => {
     await adapter.updateSession(s.id, { status: 'paused', version: 2 }, { expectedVersion: 1 });
     // A writer still holding version 1 is rejected.
     await expect(
-      adapter.updateSession(s.id, { status: 'completed', version: 2 }, { expectedVersion: 1 })
+      adapter.updateSession(s.id, { status: 'completed', version: 2 }, { expectedVersion: 1 }),
     ).rejects.toThrow(ConcurrencyError);
   });
 
@@ -96,7 +96,7 @@ describe('DynamoDBAdapter — optimistic concurrency (#3)', () => {
     const s = await adapter.createSession(sessionData());
     await adapter.updateSession(s.id, { status: 'paused', version: 2 }, { expectedVersion: 1 });
     await expect(
-      adapter.updateSession(s.id, { status: 'completed' }, { expectedVersion: 1 })
+      adapter.updateSession(s.id, { status: 'completed' }, { expectedVersion: 1 }),
     ).rejects.toMatchObject({ expectedVersion: 1, actualVersion: 2 });
   });
 
@@ -105,7 +105,7 @@ describe('DynamoDBAdapter — optimistic concurrency (#3)', () => {
     const updated = await adapter.updateSession(
       s.id,
       { status: 'completed', version: 2 },
-      { expectedVersion: 1 }
+      { expectedVersion: 1 },
     );
     expect(updated.status).toBe('completed');
     expect(updated.version).toBe(2);
@@ -115,7 +115,7 @@ describe('DynamoDBAdapter — optimistic concurrency (#3)', () => {
     const s = await adapter.createSession(sessionData());
     await adapter.updateSession(s.id, { version: 2 }, { expectedVersion: 1 });
     await expect(adapter.updateSession(s.id, {}, { expectedVersion: 1 })).rejects.toThrow(
-      ConcurrencyError
+      ConcurrencyError,
     );
   });
 

@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
-import { describe, it, expect, beforeEach } from 'vitest';
-import { SessionRepository } from '../src/repository/SessionRepository.js';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { MemoryAdapter } from '../../storage-memory/src/MemoryAdapter.js';
-import type { Session } from '../src/types/session.js';
+import { SessionRepository } from '../src/repository/SessionRepository.js';
 import { ValidationError } from '../src/types/errors.js';
+import type { Session } from '../src/types/session.js';
 
 describe('SessionRepository', () => {
   let repository: SessionRepository;
@@ -32,7 +32,7 @@ describe('SessionRepository', () => {
 
     const retrieved = await repository.getSession(session.id);
     expect(retrieved).not.toBeNull();
-    expect(retrieved!.id).toBe(session.id);
+    expect(retrieved?.id).toBe(session.id);
   });
 
   it('returns null for non-existent session', async () => {
@@ -76,7 +76,14 @@ describe('SessionRepository', () => {
       status: undefined as unknown as Session['status'],
     };
     await expect(repository.createSession(invalidSession as Session)).rejects.toThrow(
-      ValidationError
+      ValidationError,
+    );
+  });
+
+  it('validates session metadata on create', async () => {
+    const invalidSession = { ...createTestSession(), metadata: undefined as never };
+    await expect(repository.createSession(invalidSession)).rejects.toThrow(
+      'Session metadata is required',
     );
   });
 
@@ -176,9 +183,9 @@ describe('SessionRepository', () => {
         id: crypto.randomUUID(),
         sessionId: session.id,
         role: 'user',
-        content: undefined as any,
+        content: undefined as never,
         createdAt: new Date(),
-      })
+      }),
     ).rejects.toThrow('Message content is required');
   });
 
@@ -190,10 +197,10 @@ describe('SessionRepository', () => {
       repository.addMessage(session.id, {
         id: crypto.randomUUID(),
         sessionId: session.id,
-        role: undefined as any,
+        role: undefined as never,
         content: 'Hello',
         createdAt: new Date(),
-      })
+      }),
     ).rejects.toThrow('Message role is required');
   });
 });
