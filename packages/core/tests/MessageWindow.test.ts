@@ -1,16 +1,15 @@
 import crypto from 'node:crypto';
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { MessageWindow } from '../src/session/MessageWindow.js';
 import type { Message } from '../src/types/session.js';
-import type { TokenBudgetConfig } from '../src/types/token.js';
-import type { TokenCounter } from '../src/types/token.js';
+import type { TokenBudgetConfig, TokenCounter } from '../src/types/token.js';
 
 const mockCounter: TokenCounter = {
   count: (text: string) => Math.ceil(text.length / 4),
   countMessages: (messages: Message[]) =>
     messages.reduce(
       (sum, m) => sum + mockCounter.count(typeof m.content === 'string' ? m.content : ''),
-      0
+      0,
     ) +
     messages.length * 3,
   model: 'mock',
@@ -21,7 +20,7 @@ let messageTime = 1000;
 function createMessage(
   content: string,
   role: Message['role'] = 'user',
-  overrides?: Partial<Message>
+  overrides?: Partial<Message>,
 ): Message {
   messageTime += 1000;
   return {

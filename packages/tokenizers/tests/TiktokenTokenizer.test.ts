@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { TiktokenTokenizer } from '../src/TiktokenTokenizer.js';
 import type { Message } from '@reaatech/session-continuity';
+import { describe, expect, it } from 'vitest';
+import { TiktokenTokenizer } from '../src/TiktokenTokenizer.js';
 
 describe('TiktokenTokenizer', () => {
   it('counts tokens in a string', () => {

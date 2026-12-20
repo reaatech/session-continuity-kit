@@ -1,7 +1,6 @@
-import type { TokenCounter } from '@reaatech/session-continuity';
-import type { Message } from '@reaatech/session-continuity';
-import { extractTextFromContent } from './utils.js';
 import { get_encoding, type Tiktoken, type TiktokenEncoding } from '@dqbd/tiktoken';
+import type { Message, TokenCounter } from '@reaatech/session-continuity';
+import { extractTextFromContent } from './utils.js';
 
 const MODEL_TO_ENCODING: Record<string, TiktokenEncoding> = {
   'gpt-4': 'cl100k_base',

@@ -78,13 +78,13 @@ export function preserveSystemMessages(messages: Message[]): {
 export function fitMessagesWithinBudget(
   messages: Message[],
   budget: number,
-  counter: TokenCounter
+  counter: TokenCounter,
 ): { kept: Message[]; removed: Message[] } {
   const { systemMessages, otherMessages } = preserveSystemMessages(messages);
 
   const systemTokens = systemMessages.reduce(
     (sum, m) => sum + calculateMessageTokens(m, counter),
-    0
+    0,
   );
 
   // Sort non-system newest first (deterministic on same-ms ties)

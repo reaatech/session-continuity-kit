@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { SlidingWindowStrategy } from '../src/compression/SlidingWindowStrategy.js';
 import type { Message } from '../src/types/session.js';
 import type { TokenCounter } from '../src/types/token.js';
@@ -9,7 +9,7 @@ const mockCounter: TokenCounter = {
   countMessages: (messages: Message[]) =>
     messages.reduce(
       (sum, m) => sum + mockCounter.count(typeof m.content === 'string' ? m.content : ''),
-      0
+      0,
     ) +
     messages.length * 3,
   model: 'mock',
@@ -36,7 +36,7 @@ describe('SlidingWindowStrategy', () => {
     const result = await strategy.compress(
       messages,
       { strategy: 'sliding_window', targetTokens: 1000 },
-      mockCounter
+      mockCounter,
     );
 
     expect(result.compressedMessages).toHaveLength(2);
@@ -55,7 +55,7 @@ describe('SlidingWindowStrategy', () => {
     const result = await strategy.compress(
       messages,
       { strategy: 'sliding_window', targetTokens: 50 },
-      mockCounter
+      mockCounter,
     );
 
     expect(result.compressedMessages.some((m) => m.role === 'system')).toBe(true);
@@ -72,13 +72,13 @@ describe('SlidingWindowStrategy', () => {
     const result = await strategy.compress(
       messages,
       { strategy: 'sliding_window', targetTokens: 80 },
-      mockCounter
+      mockCounter,
     );
 
     expect(result.removedMessages.length).toBeGreaterThan(0);
     expect(result.compressedMessages.length).toBeGreaterThan(0);
     expect(result.compressedMessages[result.compressedMessages.length - 1].content).toBe(
-      'C'.repeat(200)
+      'C'.repeat(200),
     );
   });
 
@@ -94,7 +94,7 @@ describe('SlidingWindowStrategy', () => {
     const result = await strategy.compress(
       messages,
       { strategy: 'sliding_window', targetTokens: 1000, maxMessages: 2 },
-      mockCounter
+      mockCounter,
     );
 
     const nonSystem = result.compressedMessages.filter((m) => m.role !== 'system');
@@ -108,7 +108,7 @@ describe('SlidingWindowStrategy', () => {
     const result = await strategy.compress(
       messages,
       { strategy: 'sliding_window', targetTokens: 1, minMessages: 2 },
-      mockCounter
+      mockCounter,
     );
 
     const nonSystem = result.compressedMessages.filter((m) => m.role !== 'system');
@@ -127,7 +127,7 @@ describe('SlidingWindowStrategy', () => {
     const result = await strategy.compress(
       messages,
       { strategy: 'sliding_window', targetTokens: 1000, maxMessages: 1 },
-      mockCounter
+      mockCounter,
     );
 
     const systemMsg = result.compressedMessages.filter((m) => m.role === 'system');

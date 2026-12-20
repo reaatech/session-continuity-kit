@@ -1,7 +1,7 @@
-import type { TokenCounter, Logger } from '@reaatech/session-continuity';
 import { createRequire } from 'node:module';
-import { TiktokenTokenizer } from './TiktokenTokenizer.js';
+import type { Logger, TokenCounter } from '@reaatech/session-continuity';
 import { EstimateTokenizer } from './EstimateTokenizer.js';
+import { TiktokenTokenizer } from './TiktokenTokenizer.js';
 
 const OPENAI_MODELS = [
   'gpt-4',
@@ -100,7 +100,7 @@ export class TokenizerFactory {
           TokenizerFactory.logger.warn(
             `[@reaatech/session-continuity-tokenizers] '@anthropic-ai/tokenizer' is not installed; ` +
               `falling back to EstimateTokenizer for model '${model}'. ` +
-              `Install the package for accurate counts.`
+              `Install the package for accurate counts.`,
           );
         } else {
           throw err;

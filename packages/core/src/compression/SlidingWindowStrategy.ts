@@ -1,12 +1,12 @@
-import type { Message } from '../types/session.js';
 import type {
   CompressionConfig,
   CompressionResult,
   CompressionStrategyType,
   ICompressionStrategy,
 } from '../types/compression.js';
-import type { TokenCounter } from '../types/token.js';
 import { CompressionError } from '../types/errors.js';
+import type { Message } from '../types/session.js';
+import type { TokenCounter } from '../types/token.js';
 import {
   calculateMessageTokens,
   compareMessages,
@@ -42,7 +42,7 @@ export class SlidingWindowStrategy implements ICompressionStrategy {
   async compress(
     messages: Message[],
     config: CompressionConfig,
-    tokenCounter: TokenCounter
+    tokenCounter: TokenCounter,
   ): Promise<CompressionResult> {
     if (config.strategy !== 'sliding_window') {
       throw new CompressionError('SlidingWindowStrategy requires strategy: sliding_window');
@@ -54,7 +54,7 @@ export class SlidingWindowStrategy implements ICompressionStrategy {
     const { systemMessages, otherMessages } = preserveSystemMessages(messages);
     const systemTokens = systemMessages.reduce(
       (sum, m) => sum + calculateMessageTokens(m, tokenCounter),
-      0
+      0,
     );
 
     // Sort non-system newest first (deterministic on same-ms ties)
@@ -96,7 +96,7 @@ export class SlidingWindowStrategy implements ICompressionStrategy {
         const newKept = kept.filter((m) => !removeSet.has(m));
         tokenCount = [...systemMessages, ...newKept].reduce(
           (sum, m) => sum + calculateMessageTokens(m, tokenCounter),
-          0
+          0,
         );
         kept.length = 0;
         kept.push(...newKept);

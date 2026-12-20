@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SessionEventEmitter } from '../src/events/SessionEventEmitter.js';
 import type { SessionEventPayload } from '../src/types/events.js';
 
@@ -15,7 +15,7 @@ describe('SessionEventEmitter', () => {
       expect.objectContaining({
         type: 'session:created',
         sessionId: '123',
-      })
+      }),
     );
   });
 

@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { EstimateTokenizer } from '../src/EstimateTokenizer.js';
 import type { Message } from '@reaatech/session-continuity';
+import { describe, expect, it } from 'vitest';
+import { EstimateTokenizer } from '../src/EstimateTokenizer.js';
 
 describe('EstimateTokenizer', () => {
   it('estimates token count for text', () => {

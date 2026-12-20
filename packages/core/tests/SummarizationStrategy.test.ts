@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SummarizationStrategy } from '../src/compression/SummarizationStrategy.js';
 import type { Message, SummarizerService } from '../src/types/index.js';
 import type { TokenCounter } from '../src/types/token.js';
@@ -6,7 +6,7 @@ import type { TokenCounter } from '../src/types/token.js';
 function createMessage(
   content: string,
   role: Message['role'] = 'user',
-  overrides?: Partial<Message>
+  overrides?: Partial<Message>,
 ): Message {
   return {
     id: `msg-${content}`,
@@ -26,7 +26,7 @@ const mockTokenCounter: TokenCounter = {
         sum +
         (typeof m.content === 'string' ? m.content.length : JSON.stringify(m.content).length) +
         3,
-      0
+      0,
     ) + 3,
   model: 'mock',
   tokenizer: 'mock',
@@ -48,7 +48,7 @@ describe('SummarizationStrategy', () => {
         targetTokens: 1000,
         summarizer: mockSummarizer,
       },
-      mockTokenCounter
+      mockTokenCounter,
     );
 
     expect(result.compressedMessages).toEqual(messages);
@@ -65,9 +65,9 @@ describe('SummarizationStrategy', () => {
         {
           strategy: 'sliding_window',
           targetTokens: 100,
-        } as any,
-        mockTokenCounter
-      )
+        } as never,
+        mockTokenCounter,
+      ),
     ).rejects.toThrow('SummarizationStrategy requires strategy: summarization');
   });
 
@@ -84,7 +84,7 @@ describe('SummarizationStrategy', () => {
     const result = await strategy.compress(
       [systemMsg, oldMsg, recentMsg],
       { strategy: 'summarization', targetTokens: 150, summarizer: mockSummarizer },
-      mockTokenCounter
+      mockTokenCounter,
     );
 
     // System message should be preserved
@@ -94,8 +94,8 @@ describe('SummarizationStrategy', () => {
     // A summary message should be present
     expect(
       result.compressedMessages.some(
-        (m) => m.role === 'system' && (m.content as string).includes('Summary')
-      )
+        (m) => m.role === 'system' && (m.content as string).includes('Summary'),
+      ),
     ).toBe(true);
     expect(result.summary).toBeDefined();
     expect(result.removedMessages.length).toBeGreaterThan(0);
@@ -110,7 +110,7 @@ describe('SummarizationStrategy', () => {
         targetTokens: 100,
         summarizer: mockSummarizer,
       },
-      mockTokenCounter
+      mockTokenCounter,
     );
 
     expect(result.compressedMessages).toEqual([]);
@@ -132,7 +132,7 @@ describe('SummarizationStrategy', () => {
         summarizer: mockSummarizer,
         summarizationPrompt: 'Custom prompt',
       },
-      mockTokenCounter
+      mockTokenCounter,
     );
 
     expect(mockSummarizer.summarize).toHaveBeenCalledWith(expect.any(Array), 'Custom prompt');

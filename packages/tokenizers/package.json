@@ -8,7 +8,7 @@
   "homepage": "https://github.com/reaatech/session-continuity-kit/tree/main/packages/tokenizers#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/reaatech/session-continuity-kit.git",
+    "url": "https://github.com/reaatech/session-continuity-kit.git",
     "directory": "packages/tokenizers"
   },
   "bugs": {
@@ -39,7 +39,8 @@
     "build": "tsup",
     "test": "vitest run",
     "type-check": "tsc --noEmit --project tsconfig.json",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@dqbd/tiktoken": "^1.0.22"
@@ -55,13 +56,16 @@
   },
   "devDependencies": {
     "@reaatech/session-continuity": "workspace:*",
-    "typescript": "^6.0.3",
-    "vitest": "^3.2.6"
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "^5.1.2",
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "@vitest/coverage-v8": "5.1.2"
   },
   "publishConfig": {
     "access": "public"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.18.0"
   }
 }

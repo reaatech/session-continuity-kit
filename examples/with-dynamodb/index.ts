@@ -1,12 +1,12 @@
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { SessionManager } from '@reaatech/session-continuity';
 import { DynamoDBAdapter } from '@reaatech/session-continuity-storage-dynamodb';
 import { TiktokenTokenizer } from '@reaatech/session-continuity-tokenizers';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 
 async function main() {
   const client = DynamoDBDocumentClient.from(
-    new DynamoDBClient({ region: process.env.AWS_REGION || 'us-east-1' })
+    new DynamoDBClient({ region: process.env.AWS_REGION || 'us-east-1' }),
   );
 
   const sessionManager = new SessionManager({

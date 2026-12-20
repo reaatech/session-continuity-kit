@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { FirestoreAdapter } from '../src/FirestoreAdapter.js';
-import { ConcurrencyError } from '@reaatech/session-continuity';
-import type { Session } from '@reaatech/session-continuity';
 import type { Firestore } from '@google-cloud/firestore';
+import type { Session } from '@reaatech/session-continuity';
+import { ConcurrencyError } from '@reaatech/session-continuity';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FirestoreAdapter } from '../src/FirestoreAdapter.js';
 
 /**
  * Mock Firestore that supports `runTransaction` with read-check-write semantics,
@@ -13,7 +13,7 @@ function createTxFirestore() {
   const docs = new Map<string, Record<string, unknown>>();
 
   const docRef = (path: string) => ({
-    id: path.split('/').pop()!,
+    id: path.split('/').at(-1) ?? '',
     path,
     get: vi.fn(async () => ({ exists: docs.has(path), data: () => docs.get(path) ?? null })),
     set: vi.fn(async (data: Record<string, unknown>) => {
@@ -68,7 +68,7 @@ describe('FirestoreAdapter — optimistic concurrency (#3)', () => {
     const s = await adapter.createSession(sessionData());
     await adapter.updateSession(s.id, { status: 'paused', version: 2 }, { expectedVersion: 1 });
     await expect(
-      adapter.updateSession(s.id, { status: 'completed', version: 2 }, { expectedVersion: 1 })
+      adapter.updateSession(s.id, { status: 'completed', version: 2 }, { expectedVersion: 1 }),
     ).rejects.toThrow(ConcurrencyError);
   });
 
@@ -76,7 +76,7 @@ describe('FirestoreAdapter — optimistic concurrency (#3)', () => {
     const s = await adapter.createSession(sessionData());
     await adapter.updateSession(s.id, { status: 'paused', version: 2 }, { expectedVersion: 1 });
     await expect(
-      adapter.updateSession(s.id, { status: 'completed' }, { expectedVersion: 1 })
+      adapter.updateSession(s.id, { status: 'completed' }, { expectedVersion: 1 }),
     ).rejects.toMatchObject({ expectedVersion: 1, actualVersion: 2 });
   });
 
@@ -85,7 +85,7 @@ describe('FirestoreAdapter — optimistic concurrency (#3)', () => {
     const updated = await adapter.updateSession(
       s.id,
       { status: 'completed', version: 2 },
-      { expectedVersion: 1 }
+      { expectedVersion: 1 },
     );
     expect(updated.status).toBe('completed');
     expect(updated.version).toBe(2);
@@ -95,13 +95,13 @@ describe('FirestoreAdapter — optimistic concurrency (#3)', () => {
     const s = await adapter.createSession(sessionData());
     await adapter.updateSession(s.id, { version: 2 }, { expectedVersion: 1 });
     await expect(adapter.updateSession(s.id, {}, { expectedVersion: 1 })).rejects.toThrow(
-      ConcurrencyError
+      ConcurrencyError,
     );
   });
 
   it('throws when the session does not exist', async () => {
     await expect(
-      adapter.updateSession('missing', { status: 'completed' }, { expectedVersion: 1 })
+      adapter.updateSession('missing', { status: 'completed' }, { expectedVersion: 1 }),
     ).rejects.toThrow();
   });
 

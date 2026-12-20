@@ -1,16 +1,16 @@
 import crypto from 'node:crypto';
 import type {
-  Session,
-  SessionId,
+  HealthStatus,
+  IStorageAdapter,
   Message,
   MessageId,
-  IStorageAdapter,
-  SessionFilters,
   MessageQueryOptions,
+  Session,
+  SessionFilters,
+  SessionId,
   UpdateSessionOptions,
-  HealthStatus,
 } from '@reaatech/session-continuity';
-import { StorageError, ConcurrencyError } from '@reaatech/session-continuity';
+import { ConcurrencyError, StorageError } from '@reaatech/session-continuity';
 import type { RedisClientType } from 'redis';
 
 /**
@@ -49,7 +49,7 @@ export class RedisAdapter implements IStorageAdapter {
    * @returns The created session
    */
   async createSession(
-    session: Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'>
+    session: Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'>,
   ): Promise<Session> {
     try {
       const id = crypto.randomUUID();
@@ -111,7 +111,7 @@ export class RedisAdapter implements IStorageAdapter {
   async updateSession(
     id: SessionId,
     updates: Partial<Session>,
-    options?: UpdateSessionOptions
+    options?: UpdateSessionOptions,
   ): Promise<Session> {
     const expectedVersion = options?.expectedVersion;
     const sessionKey = `session:${id}`;
@@ -179,7 +179,7 @@ export class RedisAdapter implements IStorageAdapter {
   private async reindexUser(
     id: SessionId,
     existing: Session,
-    updates: Partial<Session>
+    updates: Partial<Session>,
   ): Promise<void> {
     if (updates.userId !== undefined && updates.userId !== existing.userId) {
       if (existing.userId) {
@@ -272,7 +272,7 @@ export class RedisAdapter implements IStorageAdapter {
    */
   async addMessage(
     sessionId: SessionId,
-    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>
+    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>,
   ): Promise<Message> {
     try {
       const id = crypto.randomUUID();
@@ -366,9 +366,9 @@ export class RedisAdapter implements IStorageAdapter {
    * @throws {StorageError} If message does not exist
    */
   async updateMessage(
-    sessionId: SessionId,
+    _sessionId: SessionId,
     messageId: MessageId,
-    updates: Partial<Message>
+    updates: Partial<Message>,
   ): Promise<Message> {
     try {
       const messageKey = `message:${messageId}`;

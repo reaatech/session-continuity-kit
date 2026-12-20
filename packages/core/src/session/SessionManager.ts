@@ -1,47 +1,46 @@
+import { randomUUID } from 'node:crypto';
+import { compareMessages } from '../compression/CompressionStrategy.js';
+import { HybridStrategy } from '../compression/HybridStrategy.js';
+import { SlidingWindowStrategy } from '../compression/SlidingWindowStrategy.js';
+import { SummarizationStrategy } from '../compression/SummarizationStrategy.js';
+import { SessionEventEmitter } from '../events/SessionEventEmitter.js';
+import { SessionRepository } from '../repository/SessionRepository.js';
 import type {
-  Session,
-  SessionId,
-  Message,
-  MessageId,
-  Participant,
-  MessageMetadata,
-  MessageContent,
-  CompressionState,
-} from '../types/session.js';
-import type {
-  CreateSessionOptions,
-  CreateMessageOptions,
-  CreateParticipantOptions,
-  HandoffContext,
-  SessionManagerConfig,
-  ConversationContextResult,
-} from '../types/config.js';
-import type { MessageQueryOptions, SessionFilters } from '../types/storage.js';
-import type {
-  CompressionResult,
   CompressionConfig,
+  CompressionResult,
   CompressionStrategyType,
   ICompressionStrategy,
 } from '../types/compression.js';
-import type { Logger } from '../types/config.js';
-import type { HealthStatus } from '../types/storage.js';
-import type { EventHandler, SessionEvent, SessionEventPayload } from '../types/events.js';
+import type {
+  ConversationContextResult,
+  CreateMessageOptions,
+  CreateParticipantOptions,
+  CreateSessionOptions,
+  HandoffContext,
+  Logger,
+  SessionManagerConfig,
+} from '../types/config.js';
 import {
-  SessionNotFoundError,
-  ValidationError,
-  TokenBudgetExceededError,
-  HandoffError,
   ConcurrencyError,
+  HandoffError,
+  SessionNotFoundError,
+  TokenBudgetExceededError,
+  ValidationError,
 } from '../types/errors.js';
-import { randomUUID } from 'node:crypto';
-import { SessionEventEmitter } from '../events/SessionEventEmitter.js';
-import { SessionRepository } from '../repository/SessionRepository.js';
+import type { EventHandler, SessionEvent, SessionEventPayload } from '../types/events.js';
+import type {
+  CompressionState,
+  Message,
+  MessageContent,
+  MessageId,
+  MessageMetadata,
+  Participant,
+  Session,
+  SessionId,
+} from '../types/session.js';
+import type { HealthStatus, MessageQueryOptions, SessionFilters } from '../types/storage.js';
 import { MessageWindow } from './MessageWindow.js';
 import { TokenBudget } from './TokenBudget.js';
-import { compareMessages } from '../compression/CompressionStrategy.js';
-import { SlidingWindowStrategy } from '../compression/SlidingWindowStrategy.js';
-import { SummarizationStrategy } from '../compression/SummarizationStrategy.js';
-import { HybridStrategy } from '../compression/HybridStrategy.js';
 
 const noopLogger: Logger = {
   debug: () => {},
@@ -113,7 +112,7 @@ export class SessionManager {
    * ```
    */
   async createSession<T = Record<string, unknown>>(
-    options?: CreateSessionOptions<T>
+    options?: CreateSessionOptions<T>,
   ): Promise<Session<T>> {
     const now = new Date();
     const session: Session<T> = {
@@ -230,7 +229,7 @@ export class SessionManager {
           throw new TokenBudgetExceededError(
             currentTokens + tokenCount,
             session.tokenBudget.maxTokens,
-            tokenCount
+            tokenCount,
           );
         }
         // For 'compress' and 'truncate', we allow adding and defer handling to getConversationContext
@@ -285,7 +284,7 @@ export class SessionManager {
   async updateMessage(
     sessionId: SessionId,
     messageId: MessageId,
-    updates: Partial<Message>
+    updates: Partial<Message>,
   ): Promise<Message> {
     const existing = await this.findMessage(sessionId, messageId);
     const oldTokens = existing.tokenCount ?? this.countTokens(existing.content, existing.metadata);
@@ -297,7 +296,7 @@ export class SessionManager {
     ) {
       next.tokenCount = this.countTokens(
         next.content ?? existing.content,
-        next.metadata ?? existing.metadata
+        next.metadata ?? existing.metadata,
       );
     }
     next.updatedAt = new Date();
@@ -376,7 +375,7 @@ export class SessionManager {
    */
   async addParticipant(
     sessionId: SessionId,
-    participant: CreateParticipantOptions
+    participant: CreateParticipantOptions,
   ): Promise<Participant> {
     const newParticipant: Participant = {
       ...participant,
@@ -399,7 +398,7 @@ export class SessionManager {
     await this.applyUpdate(sessionId, (fresh) => ({
       updates: {
         participants: fresh.participants.map((p) =>
-          p.id === participantId ? { ...p, leftAt: new Date() } : p
+          p.id === participantId ? { ...p, leftAt: new Date() } : p,
         ),
       },
     }));
@@ -431,7 +430,7 @@ export class SessionManager {
   async handoffToAgent(
     sessionId: SessionId,
     agentId: string,
-    context?: HandoffContext
+    context?: HandoffContext,
   ): Promise<void> {
     let previousAgentId: string | undefined;
     await this.applyUpdate(sessionId, (fresh) => {
@@ -457,7 +456,7 @@ export class SessionManager {
    */
   async compressContext(
     sessionId: SessionId,
-    strategyType?: CompressionStrategyType
+    strategyType?: CompressionStrategyType,
   ): Promise<CompressionResult> {
     const session = await this.getSession(sessionId);
     const messages = await this.repository.getMessages(sessionId, { order: 'asc' });
@@ -547,7 +546,7 @@ export class SessionManager {
 
   private emit(
     event: SessionEvent,
-    payload: Omit<SessionEventPayload, 'type' | 'timestamp'>
+    payload: Omit<SessionEventPayload, 'type' | 'timestamp'>,
   ): void {
     this.eventEmitter.emit(event, payload);
   }
@@ -559,7 +558,7 @@ export class SessionManager {
    */
   private async applyUpdate<R = void>(
     id: SessionId,
-    mutator: (session: Session) => { updates: Partial<Session>; result?: R }
+    mutator: (session: Session) => { updates: Partial<Session>; result?: R },
   ): Promise<{ session: Session; result?: R }> {
     let lastError: unknown;
     for (let attempt = 0; attempt < MAX_CAS_RETRIES; attempt++) {
@@ -574,7 +573,7 @@ export class SessionManager {
             lastActivityAt: new Date(),
             version: expectedVersion + 1,
           },
-          { expectedVersion }
+          { expectedVersion },
         );
         return { session: updated, result };
       } catch (error) {
@@ -651,7 +650,7 @@ export class SessionManager {
       throw new TokenBudgetExceededError(
         totalTokens,
         session.tokenBudget.maxTokens,
-        totalTokens - session.tokenBudget.maxTokens
+        totalTokens - session.tokenBudget.maxTokens,
       );
     }
 
@@ -772,7 +771,7 @@ export class SessionManager {
       case 'summarization': {
         if (!config.summarizer) {
           throw new ValidationError(
-            `Compression strategy 'summarization' requires a summarizer service. Provide it via compression.summarizer in SessionManager config.`
+            `Compression strategy 'summarization' requires a summarizer service. Provide it via compression.summarizer in SessionManager config.`,
           );
         }
         return new SummarizationStrategy(config.summarizer);
@@ -780,14 +779,14 @@ export class SessionManager {
       case 'hybrid': {
         if (!config.summarizer) {
           throw new ValidationError(
-            `Compression strategy 'hybrid' requires a summarizer service. Provide it via compression.summarizer in SessionManager config.`
+            `Compression strategy 'hybrid' requires a summarizer service. Provide it via compression.summarizer in SessionManager config.`,
           );
         }
         return new HybridStrategy(config.summarizer);
       }
       default:
         throw new ValidationError(
-          `Unsupported compression strategy: ${(config as { strategy: string }).strategy}`
+          `Unsupported compression strategy: ${(config as { strategy: string }).strategy}`,
         );
     }
   }

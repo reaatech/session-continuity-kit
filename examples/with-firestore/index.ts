@@ -1,7 +1,7 @@
+import { Firestore } from '@google-cloud/firestore';
 import { SessionManager } from '@reaatech/session-continuity';
 import { FirestoreAdapter } from '@reaatech/session-continuity-storage-firestore';
 import { TiktokenTokenizer } from '@reaatech/session-continuity-tokenizers';
-import { Firestore } from '@google-cloud/firestore';
 
 async function main() {
   const firestore = new Firestore({

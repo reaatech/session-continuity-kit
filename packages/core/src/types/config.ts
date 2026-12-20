@@ -1,15 +1,15 @@
-import type { IStorageAdapter } from './storage.js';
-import type { TokenCounter, TokenBudgetConfig, BudgetStatus } from './token.js';
+import type { SessionEventEmitter } from '../events/SessionEventEmitter.js';
 import type { CompressionConfig, CompressionStrategyType } from './compression.js';
 import type {
-  SessionMetadata,
-  Participant,
-  MessageRole,
-  MessageMetadata,
-  MessageContent,
   Message,
+  MessageContent,
+  MessageMetadata,
+  MessageRole,
+  Participant,
+  SessionMetadata,
 } from './session.js';
-import type { SessionEventEmitter } from '../events/SessionEventEmitter.js';
+import type { IStorageAdapter } from './storage.js';
+import type { BudgetStatus, TokenBudgetConfig, TokenCounter } from './token.js';
 
 /** Options for creating a new session */
 export interface CreateSessionOptions<T = Record<string, unknown>> {

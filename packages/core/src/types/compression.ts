@@ -50,9 +50,7 @@ export interface HybridCompressionConfig {
 
 /** Discriminated union of all compression configurations */
 export type CompressionConfig =
-  | SlidingWindowCompressionConfig
-  | SummarizationCompressionConfig
-  | HybridCompressionConfig;
+  SlidingWindowCompressionConfig | SummarizationCompressionConfig | HybridCompressionConfig;
 
 /** Result of a compression operation */
 export interface CompressionResult {
@@ -75,7 +73,7 @@ export interface ICompressionStrategy {
   compress(
     messages: Message[],
     config: CompressionConfig,
-    tokenCounter: TokenCounter
+    tokenCounter: TokenCounter,
   ): Promise<CompressionResult>;
 
   /**

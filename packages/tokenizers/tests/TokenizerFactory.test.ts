@@ -1,8 +1,8 @@
-import { describe, it, expect } from 'vitest';
-import { TokenizerFactory } from '../src/TokenizerFactory.js';
-import { TiktokenTokenizer } from '../src/TiktokenTokenizer.js';
-import { EstimateTokenizer } from '../src/EstimateTokenizer.js';
 import type { TokenCounter } from '@reaatech/session-continuity';
+import { describe, expect, it } from 'vitest';
+import { EstimateTokenizer } from '../src/EstimateTokenizer.js';
+import { TiktokenTokenizer } from '../src/TiktokenTokenizer.js';
+import { TokenizerFactory } from '../src/TokenizerFactory.js';
 
 describe('TokenizerFactory', () => {
   it('creates TiktokenTokenizer for OpenAI models', () => {
@@ -46,7 +46,9 @@ describe('TokenizerFactory', () => {
     } finally {
       // Clean up registered tokenizer to avoid polluting other tests
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (TokenizerFactory as any).registry.delete('custom-model');
+      (TokenizerFactory as unknown as { registry: Map<string, unknown> }).registry.delete(
+        'custom-model',
+      );
     }
   });
 

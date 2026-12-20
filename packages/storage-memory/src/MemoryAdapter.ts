@@ -1,16 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import type {
-  Session,
-  SessionId,
+  HealthStatus,
+  IStorageAdapter,
   Message,
   MessageId,
-  IStorageAdapter,
-  SessionFilters,
   MessageQueryOptions,
+  Session,
+  SessionFilters,
+  SessionId,
   UpdateSessionOptions,
-  HealthStatus,
 } from '@reaatech/session-continuity';
-import { StorageError, ConcurrencyError, compareMessages } from '@reaatech/session-continuity';
+import { ConcurrencyError, compareMessages, StorageError } from '@reaatech/session-continuity';
 
 /**
  * Configuration for the in-memory storage adapter.
@@ -47,7 +47,7 @@ export class MemoryAdapter implements IStorageAdapter {
    * @returns The created session
    */
   async createSession(
-    session: Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'>
+    session: Omit<Session, 'id' | 'createdAt' | 'lastActivityAt'>,
   ): Promise<Session> {
     const id = (session as unknown as { id?: string }).id ?? randomUUID();
     const now = new Date();
@@ -95,7 +95,7 @@ export class MemoryAdapter implements IStorageAdapter {
   async updateSession(
     id: SessionId,
     updates: Partial<Session>,
-    options?: UpdateSessionOptions
+    options?: UpdateSessionOptions,
   ): Promise<Session> {
     const existing = this.sessions.get(id);
     if (!existing) {
@@ -182,7 +182,7 @@ export class MemoryAdapter implements IStorageAdapter {
    */
   async addMessage(
     sessionId: SessionId,
-    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>
+    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>,
   ): Promise<Message> {
     const id = randomUUID();
     const nextSequence = (this.sequenceCounters.get(sessionId) ?? 0) + 1;
@@ -199,7 +199,7 @@ export class MemoryAdapter implements IStorageAdapter {
     if (!this.messages.has(sessionId)) {
       this.messages.set(sessionId, new Map());
     }
-    this.messages.get(sessionId)!.set(id, created);
+    this.messages.get(sessionId)?.set(id, created);
 
     return created;
   }
@@ -256,7 +256,7 @@ export class MemoryAdapter implements IStorageAdapter {
   async updateMessage(
     sessionId: SessionId,
     messageId: MessageId,
-    updates: Partial<Message>
+    updates: Partial<Message>,
   ): Promise<Message> {
     const sessionMessages = this.messages.get(sessionId);
     if (!sessionMessages) {

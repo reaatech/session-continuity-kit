@@ -214,19 +214,19 @@ interface IStorageAdapter {
   updateSession(
     id: SessionId,
     updates: Partial<Session>,
-    options?: UpdateSessionOptions // { expectedVersion } for optimistic concurrency
+    options?: UpdateSessionOptions, // { expectedVersion } for optimistic concurrency
   ): Promise<Session>;
   deleteSession(id: SessionId): Promise<void>;
   listSessions(filters?: SessionFilters): Promise<Session[]>;
   addMessage(
     sessionId: SessionId,
-    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>
+    message: Omit<Message, 'id' | 'sessionId' | 'createdAt'>,
   ): Promise<Message>;
   getMessages(sessionId: SessionId, options?: MessageQueryOptions): Promise<Message[]>;
   updateMessage(
     sessionId: SessionId,
     messageId: MessageId,
-    updates: Partial<Message>
+    updates: Partial<Message>,
   ): Promise<Message>;
   deleteMessage(sessionId: SessionId, messageId: MessageId): Promise<void>;
   deleteAllMessages(sessionId: SessionId): Promise<void>;
@@ -253,7 +253,7 @@ const result = await strategy.compress(
     targetTokens: 3500,
     minMessages: 5,
   },
-  tokenCounter
+  tokenCounter,
 );
 ```
 
@@ -272,7 +272,7 @@ const result = await strategy.compress(
     targetTokens: 3500,
     summarizationPrompt: 'Summarize the key points in 2-3 sentences.',
   },
-  tokenCounter
+  tokenCounter,
 );
 ```
 
@@ -285,7 +285,7 @@ import { HybridStrategy, SummarizationStrategy } from '@reaatech/session-continu
 
 const strategy = new HybridStrategy(
   mySummarizerService,
-  new SummarizationStrategy(mySummarizerService)
+  new SummarizationStrategy(mySummarizerService),
 );
 const result = await strategy.compress(
   messages,
@@ -295,7 +295,7 @@ const result = await strategy.compress(
     maxMessages: 20,
     summarizer: mySummarizerService,
   },
-  tokenCounter
+  tokenCounter,
 );
 ```
 

@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { RedisAdapter } from '../src/RedisAdapter.js';
 import type { Session } from '@reaatech/session-continuity';
 import type { RedisClientType } from 'redis';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { RedisAdapter } from '../src/RedisAdapter.js';
 
 /** Mock Redis client with hashes, sorted sets, and an atomic INCR counter. */
 function createSeqClient() {
@@ -33,7 +33,7 @@ function createSeqClient() {
     }),
     zRange: vi.fn(async (key: string, start: number, stop: number, options?: { REV?: boolean }) => {
       const arr = [...(zsets.get(key) ?? [])].sort((a, b) =>
-        options?.REV ? b.score - a.score : a.score - b.score
+        options?.REV ? b.score - a.score : a.score - b.score,
       );
       const end = stop === -1 ? arr.length : stop + 1;
       return arr.slice(start, end).map((m) => m.value);

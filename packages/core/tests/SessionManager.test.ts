@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { SessionManager } from '../src/session/SessionManager.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryAdapter } from '../../storage-memory/src/MemoryAdapter.js';
 import { EstimateTokenizer } from '../../tokenizers/src/EstimateTokenizer.js';
-import { SessionNotFoundError, HandoffError } from '../src/types/errors.js';
+import { SessionManager } from '../src/session/SessionManager.js';
+import { HandoffError, SessionNotFoundError } from '../src/types/errors.js';
 import type { TokenBudgetConfig } from '../src/types/token.js';
 
 describe('SessionManager', () => {
@@ -143,7 +143,7 @@ describe('SessionManager', () => {
       expect.objectContaining({
         type: 'session:created',
         sessionId: session.id,
-      })
+      }),
     );
   });
 
@@ -190,7 +190,7 @@ describe('SessionManager', () => {
   it('throws when compressing without config', async () => {
     const session = await manager.createSession();
     await expect(manager.compressContext(session.id)).rejects.toThrow(
-      'No compression config available'
+      'No compression config available',
     );
   });
 
@@ -273,7 +273,7 @@ describe('SessionManager', () => {
       budgetMgr.addMessage(session.id, {
         role: 'user',
         content: 'A'.repeat(100),
-      })
+      }),
     ).rejects.toThrow('Token budget exceeded');
   });
 
@@ -303,7 +303,7 @@ describe('SessionManager', () => {
     });
 
     await expect(budgetMgr.getConversationContext(session.id)).rejects.toThrow(
-      'Token budget exceeded'
+      'Token budget exceeded',
     );
   });
 
@@ -326,5 +326,57 @@ describe('SessionManager', () => {
     // Should have cleaned up
     await expect(mgr.getSession(session.id)).rejects.toThrow(SessionNotFoundError);
     await mgr.close();
+  });
+
+  it('applies session TTL when configured', async () => {
+    const ttlManager = new SessionManager({
+      storage: new MemoryAdapter(),
+      tokenCounter: new EstimateTokenizer(),
+      sessionTTL: 60,
+    });
+    const session = await ttlManager.createSession();
+    expect(session.expiresAt?.getTime()).toBeGreaterThan(session.createdAt.getTime());
+  });
+
+  it('returns unbudgeted context with multimodal tool activity', async () => {
+    const session = await manager.createSession();
+    await manager.addMessage(session.id, {
+      role: 'assistant',
+      content: [
+        { type: 'text', text: 'Working' },
+        { type: 'image_url', image_url: { url: 'https://example.com/image.png' } },
+      ],
+      metadata: {
+        toolCalls: [{ name: 'lookup', arguments: '{"id":1}' }],
+        toolResults: [{ toolCallId: 'call-1', result: 'done', isError: false }],
+      },
+    });
+    const context = await manager.getConversationContext(session.id);
+    expect(context).toHaveLength(1);
+    expect(context[0].tokenCount).toBeGreaterThan(0);
+  });
+
+  it('rejects summarization and hybrid strategies without a summarizer', async () => {
+    const session = await manager.createSession({
+      compression: { strategy: 'sliding_window', targetTokens: 10 },
+    });
+    await expect(manager.compressContext(session.id, 'summarization')).rejects.toThrow(
+      'requires a summarizer service',
+    );
+    await expect(manager.compressContext(session.id, 'hybrid')).rejects.toThrow(
+      'requires a summarizer service',
+    );
+  });
+
+  it('rejects unsupported compression strategies', async () => {
+    const invalidManager = new SessionManager({
+      storage: new MemoryAdapter(),
+      tokenCounter: new EstimateTokenizer(),
+      compression: { strategy: 'invalid', targetTokens: 10 } as never,
+    });
+    const session = await invalidManager.createSession();
+    await expect(invalidManager.compressContext(session.id)).rejects.toThrow(
+      'Unsupported compression strategy',
+    );
   });
 });

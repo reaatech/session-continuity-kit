@@ -1,5 +1,4 @@
-import type { TokenCounter } from '@reaatech/session-continuity';
-import type { Message } from '@reaatech/session-continuity';
+import type { Message, TokenCounter } from '@reaatech/session-continuity';
 import { extractTextFromContent } from './utils.js';
 
 /**

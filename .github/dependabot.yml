@@ -1,40 +1,69 @@
 version: 2
 updates:
-  - package-ecosystem: 'npm'
-    directory: '/'
+  - package-ecosystem: "npm"
+    directory: "/"
     schedule:
-      interval: 'weekly'
-    open-pull-requests-limit: 10
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Chicago"
     versioning-strategy: increase
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+      include: "scope"
     groups:
-      dependencies:
-        patterns:
-          - '*'
-        exclude-patterns:
-          - '@types/*'
-          - '@typescript-eslint/*'
-          - '@vitest/*'
-          - 'eslint'
-          - 'prettier'
-          - 'tsup'
-          - 'turbo'
-          - 'typescript'
-          - 'vitest'
+      patch-updates:
+        applies-to: version-updates
         update-types:
-          - 'major'
-          - 'minor'
-          - 'patch'
-      dev-dependencies:
+          - "patch"
         patterns:
-          - '@types/*'
-          - '@typescript-eslint/*'
-          - '@vitest/*'
-          - 'eslint'
-          - 'prettier'
-          - 'tsup'
-          - 'turbo'
-          - 'typescript'
-          - 'vitest'
+          - "*"
+      minor-updates:
+        applies-to: version-updates
         update-types:
-          - 'minor'
-          - 'patch'
+          - "minor"
+        patterns:
+          - "*"
+      major-updates:
+        applies-to: version-updates
+        update-types:
+          - "major"
+        patterns:
+          - "*"
+    labels:
+      - "dependencies"
+    open-pull-requests-limit: 15
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Chicago"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    groups:
+      ci-patch-updates:
+        applies-to: version-updates
+        update-types:
+          - "patch"
+        patterns:
+          - "*"
+      ci-minor-updates:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+        patterns:
+          - "*"
+      ci-major-updates:
+        applies-to: version-updates
+        update-types:
+          - "major"
+        patterns:
+          - "*"
+    labels:
+      - "dependencies"
+      - "ci"

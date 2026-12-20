@@ -1,15 +1,15 @@
-import type { Message } from '../types/session.js';
-import type { MessageWindowConfig } from '../types/config.js';
-import type { TokenCounter, TokenCountResult } from '../types/token.js';
 import {
   calculateMessageTokens,
   preserveSystemMessages,
 } from '../compression/CompressionStrategy.js';
+import type { MessageWindowConfig } from '../types/config.js';
+import type { Message } from '../types/session.js';
+import type { TokenCounter, TokenCountResult } from '../types/token.js';
 
 export class MessageWindow {
   constructor(
     private config: MessageWindowConfig,
-    private tokenCounter: TokenCounter
+    private tokenCounter: TokenCounter,
   ) {}
 
   /**
@@ -23,12 +23,12 @@ export class MessageWindow {
     const { systemMessages, otherMessages } = preserveSystemMessages(messages);
     const systemTokens = systemMessages.reduce(
       (sum, m) => sum + calculateMessageTokens(m, this.tokenCounter),
-      0
+      0,
     );
 
     // Sort non-system by createdAt descending (newest first)
     const sortedOthers = [...otherMessages].sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+      (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
     );
 
     const fitted: Message[] = [];
@@ -56,12 +56,12 @@ export class MessageWindow {
     const systemMessages = messages.filter((m) => m.role === 'system');
     const systemTokens = systemMessages.reduce(
       (sum, m) => sum + calculateMessageTokens(m, this.tokenCounter),
-      0
+      0,
     );
 
     const messageTokens = messages.reduce(
       (sum, m) => sum + calculateMessageTokens(m, this.tokenCounter),
-      0
+      0,
     );
 
     const availableTokens = Math.max(0, maxTokens - reserveTokens - messageTokens);

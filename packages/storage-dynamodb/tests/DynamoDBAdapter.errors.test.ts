@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from 'vitest';
-import { DynamoDBAdapter } from '../src/DynamoDBAdapter.js';
 import type { Session } from '@reaatech/session-continuity';
+import { describe, expect, it, vi } from 'vitest';
+import { DynamoDBAdapter } from '../src/DynamoDBAdapter.js';
 
 function createFailingClient() {
   return {
@@ -25,7 +25,7 @@ describe('DynamoDBAdapter error handling', () => {
 
   it('throws on createSession', async () => {
     await expect(createAdapter().createSession(createSessionData())).rejects.toThrow(
-      'Failed to create session'
+      'Failed to create session',
     );
   });
 
@@ -35,7 +35,7 @@ describe('DynamoDBAdapter error handling', () => {
 
   it('throws on updateSession', async () => {
     await expect(createAdapter().updateSession('123', { status: 'completed' })).rejects.toThrow(
-      'Failed to update session'
+      'Failed to update session',
     );
   });
 
@@ -49,7 +49,7 @@ describe('DynamoDBAdapter error handling', () => {
 
   it('throws on addMessage', async () => {
     await expect(
-      createAdapter().addMessage('123', { role: 'user', content: 'hi' })
+      createAdapter().addMessage('123', { role: 'user', content: 'hi' }),
     ).rejects.toThrow('Failed to add message');
   });
 
@@ -59,25 +59,25 @@ describe('DynamoDBAdapter error handling', () => {
 
   it('throws on updateMessage', async () => {
     await expect(createAdapter().updateMessage('123', 'msg-1', { content: 'x' })).rejects.toThrow(
-      'Failed to update message'
+      'Failed to update message',
     );
   });
 
   it('throws on deleteMessage', async () => {
     await expect(createAdapter().deleteMessage('123', 'msg-1')).rejects.toThrow(
-      'Failed to delete message'
+      'Failed to delete message',
     );
   });
 
   it('throws on deleteAllMessages', async () => {
     await expect(createAdapter().deleteAllMessages('123')).rejects.toThrow(
-      'Failed to delete all messages'
+      'Failed to delete all messages',
     );
   });
 
   it('throws on getExpiredSessions', async () => {
     await expect(createAdapter().getExpiredSessions(new Date())).rejects.toThrow(
-      'Failed to get expired sessions'
+      'Failed to get expired sessions',
     );
   });
 

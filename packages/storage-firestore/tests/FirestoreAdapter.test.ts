@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { FirestoreAdapter } from '../src/FirestoreAdapter.js';
 import type { Session } from '@reaatech/session-continuity';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FirestoreAdapter } from '../src/FirestoreAdapter.js';
 
 function createMockFirestore() {
   const docs = new Map<
@@ -13,7 +13,7 @@ function createMockFirestore() {
   >();
 
   const createDocRef = (path: string) => ({
-    id: path.split('/').pop()!,
+    id: path.split('/').at(-1) ?? '',
     path,
     get: vi.fn(async () => ({
       exists: docs.has(path),
@@ -41,9 +41,9 @@ function createMockFirestore() {
     }),
     get: vi.fn(async () => ({
       docs: Array.from(docs.entries())
-        .filter(([key]) => key.startsWith(path + '/'))
+        .filter(([key]) => key.startsWith(`${path}/`))
         .map(([key, value]) => ({
-          id: key.split('/').pop()!,
+          id: key.split('/').at(-1) ?? '',
           data: () => value.data,
           ref: createDocRef(key),
         })),
@@ -61,9 +61,9 @@ function createMockFirestore() {
     offset: vi.fn(() => createQuery(path)),
     get: vi.fn(async () => ({
       docs: Array.from(docs.entries())
-        .filter(([key]) => key.startsWith(path + '/'))
+        .filter(([key]) => key.startsWith(`${path}/`))
         .map(([key, value]) => ({
-          id: key.split('/').pop()!,
+          id: key.split('/').at(-1) ?? '',
           data: () => value.data,
           ref: createDocRef(key),
         })),
@@ -120,7 +120,7 @@ describe('FirestoreAdapter', () => {
 
     const retrieved = await adapter.getSession(created.id);
     expect(retrieved).not.toBeNull();
-    expect(retrieved!.id).toBe(created.id);
+    expect(retrieved?.id).toBe(created.id);
   });
 
   it('returns null for missing session', async () => {
@@ -231,8 +231,8 @@ describe('FirestoreAdapter', () => {
 
     const session = await tsAdapter.getSession('test-session');
     expect(session).not.toBeNull();
-    expect(session!.createdAt).toEqual(mockDate);
-    expect(session!.expiresAt).toEqual(mockDate);
+    expect(session?.createdAt).toEqual(mockDate);
+    expect(session?.expiresAt).toEqual(mockDate);
   });
 
   it('returns unhealthy when firestore errors', async () => {
@@ -277,7 +277,7 @@ describe('FirestoreAdapter', () => {
     });
 
     await expect(failingAdapter.createSession(createSessionData())).rejects.toThrow(
-      'Failed to create session'
+      'Failed to create session',
     );
   });
 });
