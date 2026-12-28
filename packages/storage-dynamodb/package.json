@@ -46,8 +46,8 @@
     "@reaatech/session-continuity": "workspace:^"
   },
   "devDependencies": {
-    "@aws-sdk/client-dynamodb": "^3.1194.0",
-    "@aws-sdk/lib-dynamodb": "^3.1194.0",
+    "@aws-sdk/client-dynamodb": "^3.1197.0",
+    "@aws-sdk/lib-dynamodb": "^3.1197.0",
     "@reaatech/session-continuity": "workspace:*",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "5.1.2",
